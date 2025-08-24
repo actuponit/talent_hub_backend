@@ -1,110 +1,57 @@
 import express from 'express';
+import { auth, companyAuth } from '../middleware/auth.js';
+import {
+  validateJobCreation,
+  validateJobUpdate,
+  validateObjectId,
+  validatePagination,
+  validateSearch
+} from '../middleware/validation.js';
+import {
+  getJobs,
+  getJobById,
+  createJob,
+  updateJob,
+  deleteJob,
+  getMyJobs,
+  searchJobs
+} from '../controllers/jobController.js';
+
 const router = express.Router();
 
 // @route   GET /api/jobs
 // @desc    Get all job listings with pagination and filtering
 // @access  Public
-router.get('/', async (req, res) => {
-  try {
-    const { page = 1, limit = 10, search, location, type } = req.query;
-    
-    res.json({
-      success: true,
-      message: 'Get all jobs endpoint - To be implemented',
-      data: [],
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total: 0,
-        pages: 0
-      },
-      filters: { search, location, type }
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+router.get('/', validatePagination, getJobs);
+
+// @route   GET /api/jobs/search
+// @desc    Search jobs by keywords or skills
+// @access  Public
+router.get('/search', validatePagination, validateSearch, searchJobs);
+
+// @route   GET /api/jobs/my-jobs
+// @desc    Get jobs created by current employer
+// @access  Private (Employer only)
+router.get('/my-jobs', auth, companyAuth, validatePagination, getMyJobs);
 
 // @route   GET /api/jobs/:id
 // @desc    Get job by ID
 // @access  Public
-router.get('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    res.json({
-      success: true,
-      message: `Get job ${id} endpoint - To be implemented`
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+router.get('/:id', validateObjectId('id'), getJobById);
 
 // @route   POST /api/jobs
 // @desc    Create a new job listing
-// @access  Private (Company only)
-router.post('/', async (req, res) => {
-  try {
-    res.json({
-      success: true,
-      message: 'Create job endpoint - To be implemented'
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Employer only)
+router.post('/', auth, companyAuth, validateJobCreation, createJob);
 
 // @route   PUT /api/jobs/:id
 // @desc    Update job listing
-// @access  Private (Company only - own jobs)
-router.put('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    res.json({
-      success: true,
-      message: `Update job ${id} endpoint - To be implemented`
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Employer only - own jobs)
+router.put('/:id', auth, companyAuth, validateObjectId('id'), validateJobUpdate, updateJob);
 
 // @route   DELETE /api/jobs/:id
 // @desc    Delete job listing
-// @access  Private (Company only - own jobs)
-router.delete('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    res.json({
-      success: true,
-      message: `Delete job ${id} endpoint - To be implemented`
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Employer only - own jobs)
+router.delete('/:id', auth, companyAuth, validateObjectId('id'), deleteJob);
 
 export default router;

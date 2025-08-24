@@ -1,115 +1,56 @@
 import express from 'express';
+import { auth } from '../middleware/auth.js';
+import {
+  validateJobApplication,
+  validateApplicationStatusUpdate,
+  validateObjectId,
+  validatePagination
+} from '../middleware/validation.js';
+import {
+  applyForJob,
+  getUserApplications,
+  getApplicationById,
+  getJobApplications,
+  updateApplicationStatus,
+  withdrawApplication,
+  getMyApplications
+} from '../controllers/applicationController.js';
+
 const router = express.Router();
 
-// @route   GET /api/applications
-// @desc    Get applications (for developer: their applications, for company: applications to their jobs)
+// @route   GET /api/applications/my-applications
+// @desc    Get current user's applications
+// @access  Private (Applicant only)
+router.get('/my-applications', auth, validatePagination, getMyApplications);
+
+// @route   GET /api/applications/job/:jobId
+// @desc    Get applications for a specific job
+// @access  Private (Employer only - own jobs)
+router.get('/job/:jobId', auth, validateObjectId('jobId'), validatePagination, getJobApplications);
+
+// @route   GET /api/applications/single/:id
+// @desc    Get application by ID
 // @access  Private
-router.get('/', async (req, res) => {
-  try {
-    const { page = 1, limit = 10, status, jobId } = req.query;
-    
-    res.json({
-      success: true,
-      message: 'Get applications endpoint - To be implemented',
-      data: [],
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total: 0,
-        pages: 0
-      },
-      filters: { status, jobId }
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+router.get('/single/:id', auth, validateObjectId('id'), getApplicationById);
+
+// @route   GET /api/applications/:userId
+// @desc    Get all applications of a user
+// @access  Private (User can only see their own applications)
+router.get('/:userId', auth, validateObjectId('userId'), validatePagination, getUserApplications);
 
 // @route   POST /api/applications
 // @desc    Apply for a job
-// @access  Private (Developer only)
-router.post('/', async (req, res) => {
-  try {
-    const { jobId, coverLetter } = req.body;
-    
-    res.json({
-      success: true,
-      message: 'Apply for job endpoint - To be implemented',
-      data: { jobId, coverLetter }
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
-
-// @route   GET /api/applications/:id
-// @desc    Get application by ID
-// @access  Private
-router.get('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    res.json({
-      success: true,
-      message: `Get application ${id} endpoint - To be implemented`
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Applicant only)
+router.post('/', auth, validateJobApplication, applyForJob);
 
 // @route   PUT /api/applications/:id/status
 // @desc    Update application status
-// @access  Private (Company only - for their job applications)
-router.put('/:id/status', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status, feedback } = req.body;
-    
-    res.json({
-      success: true,
-      message: `Update application ${id} status endpoint - To be implemented`,
-      data: { status, feedback }
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Employer only - for their job applications)
+router.put('/:id/status', auth, validateObjectId('id'), validateApplicationStatusUpdate, updateApplicationStatus);
 
 // @route   DELETE /api/applications/:id
 // @desc    Withdraw application
-// @access  Private (Developer only - own applications)
-router.delete('/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    res.json({
-      success: true,
-      message: `Withdraw application ${id} endpoint - To be implemented`
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
+// @access  Private (Applicant only - own applications)
+router.delete('/:id', auth, validateObjectId('id'), withdrawApplication);
 
 export default router;
