@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 // Middleware to verify JWT token
-const auth = (req, res, next) => {
+export const auth = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
 
   if (!token) {
@@ -24,7 +24,7 @@ const auth = (req, res, next) => {
 };
 
 // Middleware to check if user is admin
-const adminAuth = (req, res, next) => {
+export const adminAuth = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
     next();
   } else {
@@ -36,7 +36,7 @@ const adminAuth = (req, res, next) => {
 };
 
 // Middleware to check if user is company
-const companyAuth = (req, res, next) => {
+export const companyAuth = (req, res, next) => {
   if (req.user && req.user.role === 'company') {
     next();
   } else {
@@ -45,10 +45,4 @@ const companyAuth = (req, res, next) => {
       message: 'Access denied. Company privileges required.'
     });
   }
-};
-
-module.exports = {
-  auth,
-  adminAuth,
-  companyAuth
 };
