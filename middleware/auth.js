@@ -46,18 +46,7 @@ export const companyAuth = async (req, res, next) => {
       });
     }
 
-    // Import User model to check role
-    const { default: User } = await import('../models/User.js');
-    const user = await User.findById(req.user.userId);
-    
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'User not found'
-      });
-    }
-
-    if (user.role !== 'employer') {
+    if (req.user.role !== 'employer') {
       return res.status(403).json({
         success: false,
         message: 'Access denied. Employer privileges required.'

@@ -3,8 +3,8 @@ import { validationResult } from 'express-validator';
 import User from '../models/User.js';
 
 // Generate JWT Token
-const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+const generateToken = (userId, role="applicant") => {
+  return jwt.sign({ userId, role }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '7d'
   });
 };
@@ -57,7 +57,7 @@ export const register = async (req, res) => {
     const user = await User.create(userData);
 
     // Generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, role);
 
     // Update last login
     await user.updateLastLogin();
@@ -126,7 +126,7 @@ export const login = async (req, res) => {
     }
 
     // Generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user._id,  user.role);
 
     // Update last login
     await user.updateLastLogin();
