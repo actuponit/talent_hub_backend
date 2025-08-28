@@ -204,7 +204,6 @@ export const createJob = async (req, res) => {
       title,
       description,
       shortDescription,
-      requirements,
       responsibilities,
       keywords,
       skills,
@@ -223,7 +222,6 @@ export const createJob = async (req, res) => {
       title,
       description,
       shortDescription,
-      requirements: requirements || [],
       responsibilities: responsibilities || [],
       keywords: keywords ? keywords.map(k => k.toLowerCase()) : [],
       skills: skills ? skills.map(s => s.toLowerCase()) : [],
@@ -235,7 +233,6 @@ export const createJob = async (req, res) => {
       createdBy: req.user.userId,
       applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : null,
       maxApplications: maxApplications || 100,
-      tags: tags ? tags.map(t => t.toLowerCase()) : []
     };
 
     // Create job

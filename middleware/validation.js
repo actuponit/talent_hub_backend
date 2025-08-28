@@ -136,16 +136,6 @@ export const validateJobCreation = [
     .isLength({ max: 500 })
     .withMessage('Short description cannot exceed 500 characters'),
 
-  body('requirements')
-    .optional()
-    .isArray()
-    .withMessage('Requirements must be an array'),
-
-  body('responsibilities')
-    .optional()
-    .isArray()
-    .withMessage('Responsibilities must be an array'),
-
   body('keywords')
     .isArray({ min: 1 })
     .withMessage('At least one keyword is required'),

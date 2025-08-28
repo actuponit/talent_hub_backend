@@ -16,14 +16,6 @@ const jobSchema = new mongoose.Schema({
     type: String,
     maxLength: [500, 'Short description cannot exceed 500 characters']
   },
-  requirements: [{
-    type: String,
-    trim: true
-  }],
-  responsibilities: [{
-    type: String,
-    trim: true
-  }],
   keywords: [{
     type: String,
     required: true,
@@ -158,11 +150,6 @@ const jobSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  tags: [{
-    type: String,
-    trim: true,
-    lowercase: true
-  }]
 }, {
   timestamps: true,
   toJSON: { virtuals: true },
